@@ -41,6 +41,9 @@ jobs:
       run: |
         PY=$(head -1 "$(command -v qmk)" | sed 's/^#!//')
         "$PY" -m pip install -r __qmk__/requirements.txt || uv pip install --python "$PY" -r __qmk__/requirements.txt
+        # Python 3.12+ で ast.Num が削除されたので ast.Constant に置き換える
+        sed -i 's/ast\.Num)/ast.Constant)/; s/return node\.n$/return node.value/' __qmk__/lib/python/qmk/math.py
+        grep -n "ast.Constant\|node.value" __qmk__/lib/python/qmk/math.py
 
     - name: Compile and link
       run: qmk compile -j 4 -kb keyball/${{ inputs.keyboard }} -km ${{ inputs.keymap }}
