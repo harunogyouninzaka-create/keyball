@@ -36,6 +36,12 @@ jobs:
     - name: Install a link to own source
       run: ln -s $(pwd)/qmk_firmware/keyboards/keyball __qmk__/keyboards/keyball
 
+    # 最新の qmk_cli コンテナには旧 QMK(0.22.x) が使う Python 依存（appdirs 等）が無いので入れる
+    - name: Install python deps for old QMK
+      run: |
+        PY=$(head -1 "$(command -v qmk)" | sed 's/^#!//')
+        "$PY" -m pip install -r __qmk__/requirements.txt || uv pip install --python "$PY" -r __qmk__/requirements.txt
+
     - name: Compile and link
       run: qmk compile -j 4 -kb keyball/${{ inputs.keyboard }} -km ${{ inputs.keymap }}
 
